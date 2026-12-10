@@ -17,17 +17,17 @@ function cargarComponente(rutaArchivo, idContainer) {
 
 // Ejecutar cuando el HTML base esté listo
 document.addEventListener("DOMContentLoaded", () => {
-
-  cargarComponente("./html/menu.html", "menuContainer");
-  cargarComponente("./html/footer.html", "footerContainer");
-  cargarComponente("./html/banner.html", "bannerContainer");
-  cargarComponente("./html/dots.html", "dotsContainer");
-
-  cargarComponente("menu.html", "menuContainerEnHTML");
-  cargarComponente("footer.html", "footerContainerEnHTML");
+  const paginaEnHtml = location.pathname.includes("/html/");
+  const componenteBase = paginaEnHtml ? "./" : "./html/";
+  if (paginaEnHtml) cargarComponente(`${componenteBase}menu.html`, "menuContainerEnHTML");
+  cargarComponente(`${componenteBase}footer.html`, paginaEnHtml ? "footerContainerEnHTML" : "footerContainer");
+  cargarComponente(`${componenteBase}banner.html`, "bannerContainer");
 
   // Iniciar reproductor synthwave
   initSynthwavePlayer();
+
+  // Iniciar efectos de clic
+  initClickEffects();
 });
 
 //Popover
@@ -37,10 +37,9 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /* ============================================================
-   🎵 REPRODUCTOR SYNTHWAVE 80s (Persistente entre páginas)
+   🎵 REPRODUCTOR SYNTHWAVE 80s
    ============================================================ */
 function initSynthwavePlayer() {
-  // Si ya existe el reproductor en el DOM actual, no lo duplicamos
   if (document.getElementById("synthwavePlayer")) return;
 
   const player = document.createElement("div");
@@ -48,10 +47,10 @@ function initSynthwavePlayer() {
   player.className = "synthwave-player";
   player.innerHTML = `
     <audio id="synthAudio" loop preload="auto">
-      <source src="./audio/synthwave.mp3" type="audio/mpeg">
+      <source src="${new URL(location.pathname.includes("/html/") ? "../audio/synthwave.mp3" : "./audio/synthwave.mp3", location.href).href}" type="audio/mpeg">
     </audio>
 
-    <button id="synthToggle" class="synth-btn" title="Reproducir / Pausar" aria-label="Reproducir música">
+      <button id="synthToggle" class="synth-btn" title="Reproducir / Pausar" aria-label="Reproducir música" aria-pressed="false">
       <i class="bi bi-play-fill" id="synthIcon"></i>
     </button>
 
@@ -68,9 +67,10 @@ function initSynthwavePlayer() {
       step="0.01"
       value="0.35"
       title="Volumen"
+      aria-label="Volumen de la música"
     />
 
-    <span class="synth-label">♪ SYNTHWAVE</span>
+    <span class="synth-label">♪ Enjoy the music</span>
   `;
 
   document.body.appendChild(player);
@@ -80,42 +80,23 @@ function initSynthwavePlayer() {
   const icon = document.getElementById("synthIcon");
   const volumeSlider = document.getElementById("synthVolume");
 
-  // 1. Recuperar volumen guardado o usar el predeterminado
-  const savedVolume = localStorage.getItem("synth_volume");
-  if (savedVolume !== null) {
-    volumeSlider.value = savedVolume;
-  }
   audio.volume = parseFloat(volumeSlider.value);
 
-  // 2. Recuperar el tiempo de reproducción anterior para que continúe exacto
-  const savedTime = localStorage.getItem("synth_current_time");
-  if (savedTime) {
-    audio.currentTime = parseFloat(savedTime);
-  }
-
-  // Guardar la posición actual de la música constantemente
-  audio.addEventListener("timeupdate", () => {
-    localStorage.setItem("synth_current_time", audio.currentTime);
+  // Intento de autoplay silencioso
+  audio.muted = true;
+  audio.play().then(() => {
+    audio.muted = false;
+    icon.classList.remove("bi-play-fill");
+    icon.classList.add("bi-pause-fill");
+    player.classList.add("is-playing");
+  }).catch(() => {
+    audio.muted = false;
+    player.classList.add("needs-click");
   });
 
-  // 3. Restaurar estado de reproducción (si sonaba antes de cambiar de página)
-  const isPlaying = localStorage.getItem("synth_is_playing") === "true";
-
-  if (isPlaying) {
-    audio.play().then(() => {
-      icon.classList.remove("bi-play-fill");
-      icon.classList.add("bi-pause-fill");
-      player.classList.add("is-playing");
-    }).catch(() => {
-      // Si el navegador bloquea el autoplay por políticas de seguridad
-      player.classList.add("needs-click");
-      localStorage.setItem("synth_is_playing", "false");
-    });
-  }
-
-  // Primer clic en la página para desbloquear audio si el navegador lo bloqueó
+  // Activación por primera interacción
   const activateOnInteraction = () => {
-    if (audio.paused && localStorage.getItem("synth_is_playing") === "true") {
+    if (audio.paused) {
       audio.play().then(() => {
         icon.classList.remove("bi-play-fill");
         icon.classList.add("bi-pause-fill");
@@ -129,54 +110,182 @@ function initSynthwavePlayer() {
   document.addEventListener("click", activateOnInteraction, { once: true });
   document.addEventListener("keydown", activateOnInteraction, { once: true });
 
-  // Botón play/pause manual
+  // Botón play/pause
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (audio.paused) {
       audio.play();
-      localStorage.setItem("synth_is_playing", "true");
       icon.classList.remove("bi-play-fill");
       icon.classList.add("bi-pause-fill");
       player.classList.add("is-playing");
     } else {
       audio.pause();
-      localStorage.setItem("synth_is_playing", "false");
       icon.classList.remove("bi-pause-fill");
       icon.classList.add("bi-play-fill");
       player.classList.remove("is-playing");
     }
     player.classList.remove("needs-click");
+    toggleBtn.setAttribute("aria-pressed", String(!audio.paused));
   });
 
-  // Control de volumen y guardado
+  // Volumen
   volumeSlider.addEventListener("input", (e) => {
-    const valFloat = parseFloat(e.target.value);
-    audio.volume = valFloat;
-    localStorage.setItem("synth_volume", valFloat);
-
-    // Gradiente visual del slider
-    const valPer = valFloat * 100;
-    e.target.style.background = `linear-gradient(to right, #dd5ed7 0%, #dd5ed7 ${valPer}%, rgba(255,255,255,0.15) ${valPer}%, rgba(255,255,255,0.15) 100%)`;
+    audio.volume = parseFloat(e.target.value);
+    updateSliderBg(e.target);
   });
+  updateSliderBg(volumeSlider);
 
-  // Inicializar gradiente visual del volumen
-  const initialValPer = volumeSlider.value * 100;
-  volumeSlider.style.background = `linear-gradient(to right, #dd5ed7 0%, #dd5ed7 ${initialValPer}%, rgba(255,255,255,0.15) ${initialValPer}%, rgba(255,255,255,0.15) 100%)`;
-
-  // Sincronizar estado si el audio cambia externamente
   audio.addEventListener("play", () => {
-    localStorage.setItem("synth_is_playing", "true");
     icon.classList.remove("bi-play-fill");
     icon.classList.add("bi-pause-fill");
     player.classList.add("is-playing");
+    toggleBtn.setAttribute("aria-pressed", "true");
   });
-  
   audio.addEventListener("pause", () => {
-    localStorage.setItem("synth_is_playing", "false");
     icon.classList.remove("bi-pause-fill");
     icon.classList.add("bi-play-fill");
     player.classList.remove("is-playing");
+    toggleBtn.setAttribute("aria-pressed", "false");
   });
+}
+
+function updateSliderBg(el) {
+  const val = el.value * 100;
+  el.style.background = `linear-gradient(to right, #dd5ed7 0%, #dd5ed7 ${val}%, rgba(255,255,255,0.15) ${val}%, rgba(255,255,255,0.15) 100%)`;
+}
+
+/* ============================================================
+   🖱️ EFECTOS DE CLIC 80s (neón synthwave)
+   ============================================================ */
+function initClickEffects() {
+  // Paleta neón del portafolio
+  const PALETTE = ["#dd5ed7", "#00f0ff", "#adf505", "#ff2a8d", "#f1f505"];
+
+  // Cursor personalizado con anillo neón
+  createNeonCursor();
+
+  document.addEventListener("mousedown", (e) => {
+    // 1. Onda expansiva (ripple ring)
+    createRipple(e.clientX, e.clientY);
+
+    // 2. Explosión de partículas
+    createParticles(e.clientX, e.clientY, PALETTE);
+
+    // 3. Texto flotante tipo +1 / ★
+    createFloatingSymbol(e.clientX, e.clientY);
+
+    // 4. Pulso del cursor
+    pulseCursor();
+  });
+}
+
+/* ---------- Cursor personalizado con anillo neón ---------- */
+function createNeonCursor() {
+  if (document.getElementById("neonCursor")) return;
+
+  const cursor = document.createElement("div");
+  cursor.id = "neonCursor";
+  cursor.className = "neon-cursor";
+  document.body.appendChild(cursor);
+
+  const dot = document.createElement("div");
+  dot.id = "neonCursorDot";
+  dot.className = "neon-cursor-dot";
+  document.body.appendChild(dot);
+
+  // Seguir el ratón
+  document.addEventListener("mousemove", (e) => {
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+  });
+
+  // Ocultar en móvil/táctil
+  if (window.matchMedia("(hover: none)").matches) {
+    cursor.style.display = "none";
+    dot.style.display = "none";
+  }
+}
+
+function pulseCursor() {
+  const cursor = document.getElementById("neonCursor");
+  if (!cursor) return;
+  cursor.classList.add("pulse");
+  setTimeout(() => cursor.classList.remove("pulse"), 300);
+}
+
+/* ---------- Ripple ring expansivo ---------- */
+function createRipple(x, y) {
+  const ripple = document.createElement("div");
+  ripple.className = "click-ripple";
+  ripple.style.left = x + "px";
+  ripple.style.top = y + "px";
+  // Color aleatorio de la paleta
+  const colors = ["#dd5ed7", "#00f0ff", "#adf505"];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  ripple.style.borderColor = color;
+  ripple.style.boxShadow = `0 0 12px ${color}, 0 0 24px ${color}`;
+  document.body.appendChild(ripple);
+
+  // Segundo anillo (contraste)
+  const ripple2 = document.createElement("div");
+  ripple2.className = "click-ripple ripple-2";
+  ripple2.style.left = x + "px";
+  ripple2.style.top = y + "px";
+  ripple2.style.borderColor = "#ffffff";
+  ripple2.style.boxShadow = `0 0 10px #ffffff`;
+  document.body.appendChild(ripple2);
+
+  setTimeout(() => { ripple.remove(); ripple2.remove(); }, 700);
+}
+
+/* ---------- Partículas explosivas ---------- */
+function createParticles(x, y, palette) {
+  const count = 10;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("div");
+    p.className = "click-particle";
+
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+    const distance = 40 + Math.random() * 50;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+
+    const size = 4 + Math.random() * 4;
+    const color = palette[Math.floor(Math.random() * palette.length)];
+
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    p.style.width = size + "px";
+    p.style.height = size + "px";
+    p.style.background = color;
+    p.style.boxShadow = `0 0 8px ${color}, 0 0 14px ${color}`;
+    p.style.setProperty("--dx", dx + "px");
+    p.style.setProperty("--dy", dy + "px");
+
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 650);
+  }
+}
+
+/* ---------- Símbolo flotante (+1, ★, ♥) ---------- */
+function createFloatingSymbol(x, y) {
+  const symbols = ["★", "+1", "♥", "✦", "♥"];
+  const sym = symbols[Math.floor(Math.random() * symbols.length)];
+  const colors = ["#dd5ed7", "#00f0ff", "#adf505"];
+
+  const el = document.createElement("div");
+  el.className = "click-symbol";
+  el.textContent = sym;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  el.style.color = color;
+  el.style.textShadow = `0 0 8px ${color}, 0 0 16px ${color}`;
+
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
 }
 
 /* ============================================================
@@ -221,7 +330,7 @@ function enviarPorGmail(event) {
     "&body=" + encodeURIComponent(cuerpo);
 
   // Abrir Gmail en nueva pestaña
-  window.open(gmailUrl, "_blank");
+  window.open(gmailUrl, "_blank", "noopener,noreferrer");
 
   // Feedback visual al usuario
   alert("✅ Se abrirá Gmail con tu mensaje prellenado. Solo pulsa 'Enviar'.");
