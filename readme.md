@@ -293,11 +293,3 @@ Hecho con 💜 y mucho ☕ por **Selene Kanagusico**
 
 ---
 
-### 💡 Bonus — tips rápidos
-
-- Los **badges** de shields.io se actualizan solos.
-- La sección **Testing rápido** es muy útil para verificar cambios futuros.
-- La **tabla de proyectos** se actualiza fácil si agregas nuevos.
-- Si agregas un `LICENSE` real (MIT, GPL, etc.), cámbialo en la sección de licencia.
-
-¿Quieres que también te haga un **`LICENSE`** (MIT), un **`CHANGELOG.md`** o un **`.gitignore`** para complementar el repo? 🚀
