@@ -284,12 +284,6 @@ Hecho con 💜 y mucho ☕ por **Selene Kanagusico**
 
 ---
 
-## ✅ Cómo usarlo
 
-1. Copia todo el bloque de arriba.
-2. Crea un archivo llamado **`README.md`** en la **raíz** de tu proyecto (junto a `index.html`).
-3. Pégalo y guarda.
-4. Si lo subes a GitHub, se renderizará automáticamente en la página principal del repo.
 
----
 
