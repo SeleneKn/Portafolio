@@ -17,14 +17,11 @@ function cargarComponente(rutaArchivo, idContainer) {
 
 // Ejecutar cuando el HTML base esté listo
 document.addEventListener("DOMContentLoaded", () => {
-
-  cargarComponente("./html/menu.html", "menuContainer");
-  cargarComponente("./html/footer.html", "footerContainer");
-  cargarComponente("./html/banner.html", "bannerContainer");
-  cargarComponente("./html/dots.html", "dotsContainer");
-
-  cargarComponente("menu.html", "menuContainerEnHTML");
-  cargarComponente("footer.html", "footerContainerEnHTML");
+  const paginaEnHtml = location.pathname.includes("/html/");
+  const componenteBase = paginaEnHtml ? "./" : "./html/";
+  if (paginaEnHtml) cargarComponente(`${componenteBase}menu.html`, "menuContainerEnHTML");
+  cargarComponente(`${componenteBase}footer.html`, paginaEnHtml ? "footerContainerEnHTML" : "footerContainer");
+  cargarComponente(`${componenteBase}banner.html`, "bannerContainer");
 
   // Iniciar reproductor synthwave
   initSynthwavePlayer();
@@ -50,10 +47,10 @@ function initSynthwavePlayer() {
   player.className = "synthwave-player";
   player.innerHTML = `
     <audio id="synthAudio" loop preload="auto">
-      <source src="./audio/synthwave.mp3" type="audio/mpeg">
+      <source src="${new URL(location.pathname.includes("/html/") ? "../audio/synthwave.mp3" : "./audio/synthwave.mp3", location.href).href}" type="audio/mpeg">
     </audio>
 
-    <button id="synthToggle" class="synth-btn" title="Reproducir / Pausar" aria-label="Reproducir música">
+      <button id="synthToggle" class="synth-btn" title="Reproducir / Pausar" aria-label="Reproducir música" aria-pressed="false">
       <i class="bi bi-play-fill" id="synthIcon"></i>
     </button>
 
@@ -70,9 +67,10 @@ function initSynthwavePlayer() {
       step="0.01"
       value="0.35"
       title="Volumen"
+      aria-label="Volumen de la música"
     />
 
-    <span class="synth-label">♪ SYNTHWAVE</span>
+    <span class="synth-label">♪ Enjoy the music</span>
   `;
 
   document.body.appendChild(player);
@@ -127,6 +125,7 @@ function initSynthwavePlayer() {
       player.classList.remove("is-playing");
     }
     player.classList.remove("needs-click");
+    toggleBtn.setAttribute("aria-pressed", String(!audio.paused));
   });
 
   // Volumen
@@ -140,11 +139,13 @@ function initSynthwavePlayer() {
     icon.classList.remove("bi-play-fill");
     icon.classList.add("bi-pause-fill");
     player.classList.add("is-playing");
+    toggleBtn.setAttribute("aria-pressed", "true");
   });
   audio.addEventListener("pause", () => {
     icon.classList.remove("bi-pause-fill");
     icon.classList.add("bi-play-fill");
     player.classList.remove("is-playing");
+    toggleBtn.setAttribute("aria-pressed", "false");
   });
 }
 
@@ -329,25 +330,8 @@ function enviarPorGmail(event) {
     "&body=" + encodeURIComponent(cuerpo);
 
   // Abrir Gmail en nueva pestaña
-  window.open(gmailUrl, "_blank");
+  window.open(gmailUrl, "_blank", "noopener,noreferrer");
 
   // Feedback visual al usuario
   alert("✅ Se abrirá Gmail con tu mensaje prellenado. Solo pulsa 'Enviar'.");
-}
-
-/* ============================================================
-   📄 ABRIR CV — ruta robusta para GitHub Pages
-   ============================================================ */
-function abrirCV() {
-  // Detecta si estamos dentro de /html/ o en la raíz
-  // Si la URL actual incluye '/html/', estamos en una subpágina.
-  const enSubcarpeta = window.location.pathname.includes("/html/");
-
-  // Si estamos en /html/AboutMe.html, la ruta correcta es '../pdf/...'
-  // Si estamos en /index.html, la ruta correcta es './pdf/...'
-  const rutaCV = enSubcarpeta
-    ? "../pdf/CurriculumSelenepdf.pdf"
-    : "./pdf/CurriculumSelenepdf.pdf";
-
-  window.open(rutaCV, "_blank");
 }

@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body>
+<body class="bg-transparent">
     
 
 <!------------------------------------------------------- NAVBAR ---------------------------------------------------------------->
@@ -30,17 +30,11 @@
                     <span class="navbar-toggler-icon"></span>
                  </button>
                     <div class="collapse navbar-collapse mt-2 mt-md-0 conteinerBtnsMenu justify-content-end flex-nowrap" id="menuCyber">
-                         <button onclick="window.location.href='index.html'" id="btnmenuHome" class="btnmenu  text-center" type="button">INICIO</button>
-                         <button onclick="window.location.href='html/AboutMe.html'" class="btnmenu  text-center" type="button">ACERCA DE MI</button>
-                         <button onclick="window.location.href='html/Projects.html'" class="btnmenu text-center" type="button">PROYECTOS</button>
-                         <button onclick="window.location.href='html/Contac.html'" class="btnmenu  text-center" type="button">CONTACTO</button>
-                        <button 
-  id="btnCV" 
-  onclick="abrirCV()" 
-  class="btnmenu text-center" 
-  type="button">
-  CV DIRECT
-</button>
+                         <a href="./index.html" id="btnmenuHome" class="btnmenu text-center">INICIO</a>
+                         <a href="./html/AboutMe.html" class="btnmenu text-center">ACERCA DE MI</a>
+                         <a href="./html/Projects.html" class="btnmenu text-center">PROYECTOS</a>
+                         <a href="./html/Contac.html" class="btnmenu text-center">CONTACTO</a>
+                         <a href="./pdf/CurriculumSelenepdf.pdf" target="_blank" rel="noopener noreferrer" class="btnmenu text-center">CV DIRECT</a>
                 </div>            
 
 
@@ -69,16 +63,16 @@
                 <h1 class="titleHero mt-4 mb-4"><strong>Selene Kanagusico López</strong></h1>
                 <p class="subtitleHero text-nowrap mb-10">  Developer Jr. ✦ </p>
                 <p class="descriotionHero">
-                    Desarrolladora Java Full Stack y entusiasta de la tecnología, dedicada a crear experiencias web expresivas y confiables, desde la base de datos hasta la interfaz. Transformo problemas complejos en sistemas limpios y con personalidad.
+                    Desarrolladora Java Full Stack y entusiasta de la tecnología, dedicada a crear experiencias web expresivas y confiables, desde la base de datos hasta la interfaz. Transformo problemas complejos en sistemas limpios y con personalidad. Cuento con un background en comunicación.
                 </p>
             <div class="buttonsAction">
-                <a href="./pdf/CurriculumSelenepdf.pdf" class="btnAction btnPink">
-                   <i class="bi bi-download me-2 bgIcon"></i> DOWNLOAD CV
-                      </a>
-                <a href="https://github.com/SeleneKn?tab=repositories" class="btnAction btnGrey">
+                <a href="./pdf/CurriculumSelenepdf.pdf" target="_blank" rel="noopener noreferrer" class="btnAction btnPink">
+                    <i class="bi bi-download me-2 bgIcon"></i></i> DOWNLOAD CV
+                </a>
+                <a href="https://github.com/SeleneKn?tab=repositories" target="_blank" rel="noopener noreferrer" class="btnAction btnGrey">
                     <i class="bi bi-github me-2 bgIcon"></i> GITHUB
                 </a>
-                <a href="https://www.linkedin.com/in/selene-kanagusico-developer/?isSelfProfile=true" class="btnAction btnCyan">
+                <a href="https://www.linkedin.com/in/selene-kanagusico-developer/?isSelfProfile=true" target="_blank" rel="noopener noreferrer" class="btnAction btnCyan">
                     <i class="bi bi-linkedin me-2 bgIcon"></i> LINKEDIN
                 </a>
             </div>
@@ -89,8 +83,7 @@
         <div class="conteinerPhotoHero">
             <div class="onlineText"> ONLINE...●</div>
             <div class="photoMeImg">
-                <img src="./IMG/photo.jpg" 
-                             alt="Selene Profile Image">
+                <img class="img-fluid" src="./IMG/photo.jpg" alt="Selene Kanagusico mirando de frente">
             </div>
         </div>
     </div> 
@@ -126,4 +119,3 @@
 
 </body>
 </html>
-
